@@ -22,6 +22,7 @@ const (
 	translationsDir = "translations"
 	outputDir       = "outputs"
 	profileDir      = "profile" // github specific profile directory
+	gitlabDir       = "gitlab"  // README pages for gitlab.com/getlantern/lantern
 )
 
 var (
@@ -42,7 +43,33 @@ type page struct {
 	Translations translations // per language
 	Common       translations // universal
 	Releases     releases     // release notes
+	ImageBase    string       // prefix for images in resources/
+	PageBase     string       // prefix for the per-language pages
 }
+
+// target is a place the downloads pages are published.
+type target struct {
+	name      string
+	imageBase func(common translations) string
+	pageBase  func(common translations) string
+}
+
+var (
+	// githubProfile pages render at github.com/getlantern and are copied
+	// into getlantern/lantern, so links must be absolute.
+	githubProfile = target{
+		name:      "github",
+		imageBase: func(c translations) string { return c["repo_base_link"] + "/resources" },
+		pageBase:  func(c translations) string { return c["repo_base_link"] + "/profile" },
+	}
+	// gitlabProject pages sit at the root of gitlab.com/getlantern/lantern
+	// beside a copy of resources/, so links stay on GitLab.
+	gitlabProject = target{
+		name:      "gitlab",
+		imageBase: func(translations) string { return "resources" },
+		pageBase:  func(translations) string { return "." },
+	}
+)
 
 func init() {
 	if _, ok := os.LookupEnv("DEBUG"); ok {
@@ -61,9 +88,16 @@ func main() {
 	dir := filepath.Join(parentDir, profileDir)
 
 	// download page: https://github.com/getlantern/lantern
-	err = updateDownloadsPages(dir)
+	err = updateDownloadsPages(dir, githubProfile)
 	if err != nil {
 		fmt.Printf("unable to update page: %v\n", err)
+		os.Exit(1)
+	}
+
+	// download page: https://gitlab.com/getlantern/lantern
+	err = updateDownloadsPages(filepath.Join(parentDir, gitlabDir), gitlabProject)
+	if err != nil {
+		fmt.Printf("unable to update gitlab page: %v\n", err)
 		os.Exit(1)
 	}
 
@@ -136,8 +170,12 @@ func makeMinifiedCopy(filepath string) error {
 //
 // English is the default (e.g. EXAMPLE.md, EXAMPLE.zh.md, EXAMPLE.ar.md, etc.).
 // File will be written to destinationDir.
-func updateDownloadsPages(destinationDir string) error {
+func updateDownloadsPages(destinationDir string, target target) error {
 	baseName := "README.md"
+	err := os.MkdirAll(destinationDir, 0o755)
+	if err != nil {
+		return fmt.Errorf("unable to create '%s': %w", destinationDir, err)
+	}
 	// we want to update the downloads page for every available translation
 	files, err := os.ReadDir(translationsDir)
 	if err != nil {
@@ -155,6 +193,8 @@ func updateDownloadsPages(destinationDir string) error {
 		if err != nil {
 			return fmt.Errorf("unable to load info for '%v': %w", lang, err)
 		}
+		page.ImageBase = target.imageBase(page.Common)
+		page.PageBase = target.pageBase(page.Common)
 
 		templateName := fmt.Sprintf("%s%s", baseName, templateSuffix)
 		template := filepath.Join(templateDir, templateName)
