@@ -5,16 +5,16 @@
 {{- $rl := .Releases -}}
 
 # {{ $tx.lantern }}
-[![en]({{ $cm.repo_base_link }}/resources/English.svg)]({{ $cm.repo_base_link }}/profile/README.md)
-[![zh]({{ $cm.repo_base_link }}/resources/Chinese.svg)]({{ $cm.repo_base_link }}/profile/README.zh.md)
-[![ru]({{ $cm.repo_base_link }}/resources/Russian.svg)]({{ $cm.repo_base_link }}/profile/README.ru.md)
-[![ar]({{ $cm.repo_base_link }}/resources/Arabic.svg)]({{ $cm.repo_base_link }}/profile/README.ar.md)
-[![fa]({{ $cm.repo_base_link }}/resources/Farsi.svg)]({{ $cm.repo_base_link }}/profile/README.fa.md)
-[![my]({{ $cm.repo_base_link }}/resources/Burmese.svg)]({{ $cm.repo_base_link }}/profile/README.my.md)
+[![en]({{ $.ImageBase }}/English.svg)]({{ $.PageBase }}/README.md)
+[![zh]({{ $.ImageBase }}/Chinese.svg)]({{ $.PageBase }}/README.zh.md)
+[![ru]({{ $.ImageBase }}/Russian.svg)]({{ $.PageBase }}/README.ru.md)
+[![ar]({{ $.ImageBase }}/Arabic.svg)]({{ $.PageBase }}/README.ar.md)
+[![fa]({{ $.ImageBase }}/Farsi.svg)]({{ $.PageBase }}/README.fa.md)
+[![my]({{ $.ImageBase }}/Burmese.svg)]({{ $.PageBase }}/README.my.md)
 ---
 {{ $tx.summary }}
 
-![cover page]({{ $cm.repo_base_link }}/resources/cover_page.png)
+![cover page]({{ $.ImageBase }}/cover_page.png)
 
 ## {{ $tx.downloads }}
 <table>
@@ -29,6 +29,7 @@
         <td>
             <a href="{{ $cm.win10_link_gh }}">{{ $tx.win10 }}</a> <br>
             <a href="{{ $cm.win10_link_s3 }}">{{ $tx.win10 }}</a> <br>
+            <a href="{{ $cm.win10_link_gl }}">{{ $tx.win10 }}</a> <br>
             <a href="{{ $cm.win7_link_gh }}">{{ $tx.win7 }}</a>    
         </td>
         <td></td>
@@ -41,8 +42,10 @@
         <td>
             <a href="{{ $cm.android_link_s3 }}">{{ $tx.android7_arm64 }}</a> <br>
             <a href="{{ $cm.android_link_gh }}">{{ $tx.android7_arm64 }}</a> <br>
+            <a href="{{ $cm.android_link_gl }}">{{ $tx.android7_arm64 }}</a> <br>
             <a href="{{ $cm.android_link_armv7_s3 }}">{{ $tx.android7_armv7 }}</a> <br>
-            <a href="{{ $cm.android_link_armv7_gh }}">{{ $tx.android7_armv7 }}</a>
+            <a href="{{ $cm.android_link_armv7_gh }}">{{ $tx.android7_armv7 }}</a> <br>
+            <a href="{{ $cm.android_link_armv7_gl }}">{{ $tx.android7_armv7 }}</a>
         </td>
         <td>
             <a href="{{ $cm.android_link_play }}">{{ $tx.android7 }}</a>
@@ -56,7 +59,8 @@
         <th>{{ $tx.macos }}</th>
         <td>
             <a href="{{ $cm.osx_link_gh }}">{{ $tx.osx }}</a> <br>
-            <a href="{{ $cm.osx_link_s3 }}">{{ $tx.osx }}</a>
+            <a href="{{ $cm.osx_link_s3 }}">{{ $tx.osx }}</a> <br>
+            <a href="{{ $cm.osx_link_gl }}">{{ $tx.osx }}</a>
         </td>
         <td></td>
         <td>
@@ -67,7 +71,8 @@
         <th>{{ $tx.ios }}</th>
         <td>
             <a href="{{ $cm.ios_link_gh }}">{{ $tx.ipa }}</a> <br>
-            <a href="{{ $cm.ios_link_s3 }}">{{ $tx.ipa }}</a>
+            <a href="{{ $cm.ios_link_s3 }}">{{ $tx.ipa }}</a> <br>
+            <a href="{{ $cm.ios_link_gl }}">{{ $tx.ipa }}</a>
         </td>
         <td>
             <a href="{{ $cm.ios_link }}">{{ $tx.ios11 }}</a>
@@ -81,8 +86,10 @@
         <td>
             <a href="{{ $cm.deb_amd64_link_gh }}">{{ $tx.deb }}</a> <br>
             <a href="{{ $cm.deb_amd64_link_s3 }}">{{ $tx.deb }}</a> <br>
+            <a href="{{ $cm.deb_amd64_link_gl }}">{{ $tx.deb }}</a> <br>
             <a href="{{ $cm.rpm_amd64_link_gh }}">{{ $tx.rpm }}</a> <br>
-            <a href="{{ $cm.rpm_amd64_link_s3 }}">{{ $tx.rpm }}</a>
+            <a href="{{ $cm.rpm_amd64_link_s3 }}">{{ $tx.rpm }}</a> <br>
+            <a href="{{ $cm.rpm_amd64_link_gl }}">{{ $tx.rpm }}</a>
         </td>
         <td></td>
         <td>
@@ -95,8 +102,10 @@
         <td>
             <a href="{{ $cm.deb_arm64_link_gh }}">{{ $tx.deb }}</a> <br>
             <a href="{{ $cm.deb_arm64_link_s3 }}">{{ $tx.deb }}</a> <br>
+            <a href="{{ $cm.deb_arm64_link_gl }}">{{ $tx.deb }}</a> <br>
             <a href="{{ $cm.rpm_arm64_link_gh }}">{{ $tx.rpm }}</a> <br>
-            <a href="{{ $cm.rpm_arm64_link_s3 }}">{{ $tx.rpm }}</a>
+            <a href="{{ $cm.rpm_arm64_link_s3 }}">{{ $tx.rpm }}</a> <br>
+            <a href="{{ $cm.rpm_arm64_link_gl }}">{{ $tx.rpm }}</a>
         </td>
         <td></td>
         <td>

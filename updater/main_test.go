@@ -1,7 +1,9 @@
 package main
 
 import (
+	"os"
 	"path"
+	"path/filepath"
 	"testing"
 
 	"github.com/stretchr/testify/require"
@@ -33,4 +35,43 @@ func TestLoadInfo(t *testing.T) {
 	t.Logf("info.Common: %+v\n", info.Common)
 	t.Logf("info.Releases: %+v\n", info.Releases)
 	t.Logf("info.Sites: %+v\n", info.Sites)
+}
+
+func TestDownloadsPagesTargets(t *testing.T) {
+	gitlabExe := "https://gitlab.com/getlantern/lantern/-/releases/permalink/latest/downloads/lantern-installer.exe"
+	for _, tc := range []struct {
+		target  target
+		want    []string
+		notWant []string
+	}{
+		{
+			target: githubProfile,
+			want: []string{
+				"(https://github.com/getlantern/.github/blob/main/resources/English.svg)",
+				"(https://github.com/getlantern/.github/blob/main/profile/README.zh.md)",
+				gitlabExe,
+			},
+		},
+		{
+			target:  gitlabProject,
+			want:    []string{"(resources/English.svg)", "(./README.zh.md)", gitlabExe},
+			notWant: []string{"github.com/getlantern/.github"},
+		},
+	} {
+		t.Run(tc.target.name, func(t *testing.T) {
+			dir := filepath.Join(t.TempDir(), "pages")
+			require.NoError(t, updateDownloadsPages(dir, tc.target))
+			files, err := os.ReadDir(dir)
+			require.NoError(t, err)
+			require.Len(t, files, 6)
+			data, err := os.ReadFile(filepath.Join(dir, "README.md"))
+			require.NoError(t, err)
+			for _, s := range tc.want {
+				require.Contains(t, string(data), s)
+			}
+			for _, s := range tc.notWant {
+				require.NotContains(t, string(data), s)
+			}
+		})
+	}
 }
