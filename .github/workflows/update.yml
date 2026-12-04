@@ -5,6 +5,7 @@ on:
   push:
     paths:
       - 'updater/**'
+      - 'resources/**'
     branches: [ main ]
 
 jobs:

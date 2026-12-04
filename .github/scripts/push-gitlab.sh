@@ -22,8 +22,13 @@ auth=()
 [[ -n "${GITLAB_TOKEN:-}" ]] && auth=(--header "PRIVATE-TOKEN: ${GITLAB_TOKEN}")
 
 branch="$(curl -sS --fail-with-body ${auth[@]+"${auth[@]}"} "$PROJECT_URL" | jq -r .default_branch)"
-remote="$(mktemp "${TMPDIR:-/tmp}/gitlab-file.XXXXXX")"
-trap 'rm -f "$remote"' EXIT
+# Content goes through files: one argument is capped near 128 KiB on Linux,
+# and all the images together are larger.
+work="$(mktemp -d "${TMPDIR:-/tmp}/push-gitlab.XXXXXX")"
+trap 'rm -rf "$work"' EXIT
+remote="${work}/remote"
+actions="${work}/actions.jsonl"
+: >"$actions"
 
 # local:remote pairs; READMEs move to the project root.
 pairs=()
@@ -34,7 +39,6 @@ for file in resources/*; do
   pairs+=("${file}:${file}")
 done
 
-actions="[]"
 for pair in "${pairs[@]}"; do
   local_path="${pair%%:*}"
   remote_path="${pair#*:}"
@@ -55,23 +59,20 @@ for pair in "${pairs[@]}"; do
       ;;
   esac
   echo "${action} ${remote_path}"
-  actions="$(jq --arg action "$action" --arg path "$remote_path" \
-    --arg content "$(base64 < "$local_path" | tr -d '\n')" \
-    '. + [{action: $action, file_path: $path, content: $content, encoding: "base64"}]' \
-    <<<"$actions")"
+  base64 <"$local_path" | tr -d '\n' >"${work}/content"
+  jq -nc --arg action "$action" --arg path "$remote_path" --rawfile content "${work}/content" \
+    '{action: $action, file_path: $path, content: $content, encoding: "base64"}' >>"$actions"
 done
 
-if [[ "$(jq length <<<"$actions")" -eq 0 ]]; then
+if [[ ! -s "$actions" ]]; then
   echo "GitLab READMEs are up to date"
   exit 0
 fi
+jq -s --arg branch "$branch" --arg message "Update READMEs from getlantern/.github" \
+  '{branch: $branch, commit_message: $message, actions: .}' "$actions" >"${work}/payload"
 if [[ -n "${DRY_RUN:-}" ]]; then
-  echo "DRY_RUN set; not committing"
+  echo "DRY_RUN set; not committing $(wc -c <"${work}/payload") bytes"
   exit 0
 fi
-
-payload="$(jq -n --arg branch "$branch" --argjson actions "$actions" \
-  --arg message "Update READMEs from getlantern/.github" \
-  '{branch: $branch, commit_message: $message, actions: $actions}')"
 curl -sS --fail-with-body ${auth[@]+"${auth[@]}"} --header "Content-Type: application/json" \
-  --data "$payload" "${PROJECT_URL}/repository/commits" | jq -r '"committed \(.short_id)"'
+  --data "@${work}/payload" "${PROJECT_URL}/repository/commits" | jq -r '"committed \(.short_id)"'
