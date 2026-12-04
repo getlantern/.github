@@ -8,13 +8,10 @@ set -euo pipefail
 #
 # Environment variables:
 #   GITLAB_TOKEN:    project access token with api scope (required unless DRY_RUN)
-#   GITLAB_PROJECT:  URL-encoded project path (default: getlantern%2Flantern)
-#   GITLAB_API:      API base URL (default: https://gitlab.com/api/v4)
 #   DRY_RUN:         if set, print the planned changes and commit nothing
 
-GITLAB_PROJECT="${GITLAB_PROJECT:-getlantern%2Flantern}"
-GITLAB_API="${GITLAB_API:-https://gitlab.com/api/v4}"
-PROJECT_URL="${GITLAB_API}/projects/${GITLAB_PROJECT}"
+# Fixed so the token can only ever go to this project.
+PROJECT_URL="https://gitlab.com/api/v4/projects/getlantern%2Flantern"
 
 if [[ -z "${DRY_RUN:-}" && -z "${GITLAB_TOKEN:-}" ]]; then
   echo "::error::GITLAB_TOKEN environment variable required"
