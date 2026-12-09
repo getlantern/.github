@@ -4,6 +4,7 @@ import (
 	"os"
 	"path"
 	"path/filepath"
+	"regexp"
 	"testing"
 
 	"github.com/stretchr/testify/require"
@@ -73,5 +74,27 @@ func TestDownloadsPagesTargets(t *testing.T) {
 				require.NotContains(t, string(data), s)
 			}
 		})
+	}
+}
+
+// Translators edit the Markdown links inside these strings, so check that
+// every language renders working links.
+func TestDownloadsPagesLinks(t *testing.T) {
+	dir := filepath.Join(t.TempDir(), "pages")
+	require.NoError(t, updateDownloadsPages(dir, githubProfile))
+	files, err := os.ReadDir(dir)
+	require.NoError(t, err)
+	brokenLink := regexp.MustCompile(`\] \(`)
+	inPageLink := regexp.MustCompile(`\]\(#([^)]+)\)`)
+	for _, file := range files {
+		data, err := os.ReadFile(filepath.Join(dir, file.Name()))
+		require.NoError(t, err)
+		page := string(data)
+		require.False(t, brokenLink.MatchString(page),
+			"%s: a space between ] and ( breaks the link", file.Name())
+		for _, match := range inPageLink.FindAllStringSubmatch(page, -1) {
+			require.Contains(t, page, `name="`+match[1]+`"`,
+				"%s: link to #%s has no anchor", file.Name(), match[1])
+		}
 	}
 }
